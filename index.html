@@ -1,0 +1,1597 @@
+<!DOCTYPE html>index.html
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SMCC IT CLUB | Xmas Color Challenge</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgDark: '#0b0e14',
+                        cardDark: '#131720',
+                        cardInner: '#0e1118',
+                        cardBorder: '#232a38',
+                        xmasRed: '#ef4444',
+                        xmasGreen: '#10b981',
+                        xmasGold: '#f59e0b',
+                        xmasIce: '#38bdf8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Background Snowfall Canvas */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Custom HSL Range Sliders (Touch-safe for Mobile Safari) */
+        input[type="range"].color-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 26px;
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+            touch-action: none;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+        }
+
+        input[type="range"].color-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #131720;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.85);
+            cursor: grab;
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"].color-slider:active::-webkit-slider-thumb {
+            transform: scale(1.12);
+            cursor: grabbing;
+        }
+
+        input[type="range"].color-slider::-moz-range-thumb {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #131720;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.85);
+            cursor: grab;
+        }
+
+        .hue-track {
+            background: linear-gradient(to right,
+                #ff0000 0%,
+                #ffff00 17%,
+                #00ff00 33%,
+                #00ffff 50%,
+                #0000ff 67%,
+                #ff00ff 83%,
+                #ff0000 100%
+            );
+        }
+
+        .festive-glow {
+            box-shadow: 0 0 40px -12px rgba(239, 68, 68, 0.25), 0 0 40px -12px rgba(16, 185, 129, 0.25);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.25s ease-in-out;
+        }
+
+        /* SVG Zone interactive cursor */
+        .svg-zone {
+            cursor: pointer;
+            transition: filter 0.15s ease, stroke-width 0.15s ease;
+        }
+        .svg-zone:hover {
+            filter: brightness(1.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-xmasRed selection:text-white">
+
+    <!-- Falling Snow Particles -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Top Header Bar -->
+    <header class="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-xmasRed via-xmasGold to-xmasGreen p-[2px] shadow-lg">
+                <div class="w-full h-full bg-bgDark rounded-[10px] flex items-center justify-center text-lg">
+                    🎄
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-black tracking-wider text-base sm:text-lg uppercase text-white">
+                        SMCC IT CLUB
+                    </span>
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-xmasRed/20 text-xmasRed border border-xmasRed/30">
+                        XMAS EDITION
+                    </span>
+                </div>
+                <p class="text-xs text-gray-400 hidden sm:block">Festive Color Perception &amp; Memory Studio</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="howToPlayBtn" type="button" class="px-3 py-2 rounded-xl bg-cardDark hover:bg-gray-800 border border-cardBorder text-xs sm:text-sm font-semibold text-gray-300 transition flex items-center gap-1.5">
+                <span>?</span>
+                <span class="hidden sm:inline">How to Play</span>
+            </button>
+            <button id="soundToggleBtn" type="button" aria-label="Toggle Sound" class="p-2.5 rounded-xl bg-cardDark hover:bg-gray-800 border border-cardBorder text-gray-300 transition">
+                <span id="soundIcon" class="text-base leading-none">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Card Container -->
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-3 sm:py-5">
+        <div class="w-full max-w-2xl bg-cardDark/95 backdrop-blur-md border border-cardBorder rounded-3xl p-5 sm:p-8 shadow-2xl festive-glow">
+
+            <!-- Top Mode Navigation Tabs (Coloruno Style) -->
+            <nav aria-label="Game Modes" class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-cardInner border border-cardBorder mb-6">
+                <button type="button" data-tab="warmup" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-gray-400 hover:text-white">
+                    <span>🎁</span>
+                    <span>Warm-Up</span>
+                </button>
+                <button type="button" data-tab="palette" class="mode-tab active py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-cardDark text-white border border-xmasGreen/50 shadow-sm">
+                    <span>🎨</span>
+                    <span>Xmas Palette</span>
+                </button>
+                <button type="button" data-tab="rush" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-gray-400 hover:text-white">
+                    <span>⚡</span>
+                    <span>Santa's Rush</span>
+                </button>
+            </nav>
+
+            <!-- =====================================================================
+                 MODE 1: WARM-UP (3-COLOR MEMORY)
+            ====================================================================== -->
+            <div id="view-warmup" class="mode-view hidden animate-fade-up">
+                <!-- Warm-Up Start -->
+                <div id="warmup-start" class="text-center py-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-xmasGold mb-4">
+                        <span>3-Color Sprint</span>
+                        <span>•</span>
+                        <span>4 Seconds to Memorize</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2">
+                        Festive <span class="text-xmasRed">Warm-Up.</span>
+                    </h1>
+                    <p class="text-sm text-gray-400 max-w-md mx-auto mb-6">
+                        Study three holiday swatches for 4 seconds. Once hidden, tune the HSL sliders to recreate each shade with precision.
+                    </p>
+                    <div class="flex items-center justify-center gap-4 mb-8">
+                        <div class="w-11 h-11 rounded-full bg-[#ef4444] shadow-lg shadow-red-500/30 ring-2 ring-white/10"></div>
+                        <div class="w-11 h-11 rounded-full bg-[#10b981] shadow-lg shadow-emerald-500/30 ring-2 ring-white/10"></div>
+                        <div class="w-11 h-11 rounded-full bg-[#f59e0b] shadow-lg shadow-amber-500/30 ring-2 ring-white/10"></div>
+                    </div>
+                    <button id="startWarmupBtn" type="button" class="w-full py-4 px-6 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-xmasRed via-rose-500 to-amber-500 hover:brightness-110 active:scale-[0.99] transition shadow-xl shadow-red-600/20">
+                        Start Warm-Up →
+                    </button>
+                </div>
+
+                <!-- Warm-Up Memorize -->
+                <div id="warmup-memorize" class="hidden text-center">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-xmasGold/15 text-xmasGold border border-xmasGold/30">
+                            Memorize Shades
+                        </span>
+                        <span id="warmupTimerText" class="text-sm font-black font-mono text-white">4.0s</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-white mb-1">Lock these 3 holiday colors in mind</h2>
+                    <p class="text-xs text-gray-400 mb-6">They will vanish when the timer hits zero</p>
+
+                    <div id="warmupSwatches" class="grid grid-cols-3 gap-4 max-w-md mx-auto mb-6"></div>
+
+                    <div class="w-full h-2.5 bg-cardInner rounded-full overflow-hidden mb-6 border border-white/5">
+                        <div id="warmupTimerBar" class="h-full bg-gradient-to-r from-xmasGreen via-xmasGold to-xmasRed transition-all duration-75 ease-linear" style="width: 100%;"></div>
+                    </div>
+
+                    <button id="skipWarmupBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm bg-white text-bgDark hover:bg-gray-200 transition">
+                        I'm Ready! Start Mixing
+                    </button>
+                </div>
+
+                <!-- Warm-Up Recreate -->
+                <div id="warmup-recreate" class="hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-xmasGreen/15 text-xmasGreen border border-xmasGreen/30">
+                            Recreate Color
+                        </span>
+                        <span id="warmupStepText" class="text-xs font-bold text-gray-300">Swatch 1 of 3</span>
+                    </div>
+
+                    <div id="warmupDotsNav" class="flex items-center justify-center gap-3 mb-5"></div>
+
+                    <div class="flex justify-center mb-6">
+                        <div id="warmupLivePreview" class="w-36 h-36 sm:w-40 sm:h-40 rounded-3xl shadow-2xl border-4 border-white/15 flex items-center justify-center transition-colors duration-75">
+                            <span id="warmupSlotBadge" class="px-3 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white text-xs font-mono font-bold">
+                                #1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Reusable HSL Controls Mount Point -->
+                    <div id="warmupSliderMount"></div>
+
+                    <div class="flex items-center gap-3 mt-6">
+                        <button id="warmupPrevBtn" type="button" class="px-4 py-3.5 rounded-2xl font-bold text-sm bg-cardInner hover:bg-gray-800 text-gray-300 border border-cardBorder transition disabled:opacity-40">
+                            ← Prev
+                        </button>
+                        <button id="warmupNextBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-xmasGreen to-emerald-500 text-white hover:brightness-110 transition shadow-lg">
+                            Next Swatch →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =====================================================================
+                 MODE 2: XMAS PALETTE (FESTIVE ILLUSTRATION COLOR MATCH)
+            ====================================================================== -->
+            <div id="view-palette" class="mode-view animate-fade-up">
+                <!-- Palette Start / Scene Picker -->
+                <div id="palette-start" class="text-center">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-xmasGreen/15 border border-xmasGreen/30 text-xs font-semibold text-xmasGreen mb-3">
+                        <span>Signature Feature</span>
+                        <span>•</span>
+                        <span>4-Zone Artwork Restore</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2">
+                        Xmas <span class="bg-gradient-to-r from-xmasRed via-xmasGold to-xmasGreen bg-clip-text text-transparent">Palette.</span>
+                    </h1>
+                    <p class="text-sm text-gray-400 max-w-md mx-auto mb-5">
+                        Memorize a vibrant Christmas illustration for 6 seconds. When it turns into a monochrome blueprint, repaint all 4 highlighted zones from memory!
+                    </p>
+
+                    <!-- Scene Selector Cards -->
+                    <div class="text-left mb-6">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5 text-center">
+                            Choose Holiday Artwork
+                        </label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" data-scene="tree" class="scene-btn active p-3 rounded-2xl border-2 border-xmasGreen bg-xmasGreen/10 transition text-center">
+                                <div class="text-2xl mb-1">🎄</div>
+                                <div class="text-xs font-bold text-white leading-tight">Decorated Tree</div>
+                            </button>
+                            <button type="button" data-scene="gingerbread" class="scene-btn p-3 rounded-2xl border border-cardBorder bg-cardInner hover:border-gray-600 transition text-center">
+                                <div class="text-2xl mb-1">🏠</div>
+                                <div class="text-xs font-bold text-white leading-tight">Gingerbread House</div>
+                            </button>
+                            <button type="button" data-scene="sleigh" class="scene-btn p-3 rounded-2xl border border-cardBorder bg-cardInner hover:border-gray-600 transition text-center">
+                                <div class="text-2xl mb-1">🛷</div>
+                                <div class="text-xs font-bold text-white leading-tight">Santa's Sleigh</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="startPaletteBtn" type="button" class="w-full py-4 px-6 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-xmasGreen via-emerald-500 to-teal-500 hover:brightness-110 active:scale-[0.99] transition shadow-xl shadow-emerald-600/20">
+                        Start Artwork Challenge →
+                    </button>
+                </div>
+
+                <!-- Palette Active Phase (Memorize & Repaint) -->
+                <div id="palette-play" class="hidden">
+                    <!-- Top Status Bar -->
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="palettePhaseBadge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-xmasGold/15 text-xmasGold border border-xmasGold/30">
+                            Phase 1: Memorize (6.0s)
+                        </span>
+                        <span id="paletteSceneTitle" class="text-xs font-bold text-gray-300">
+                            Decorated Christmas Tree
+                        </span>
+                    </div>
+
+                    <!-- Countdown Progress Bar (Visible during Memorize) -->
+                    <div id="paletteTimerWrap" class="w-full h-2 bg-cardInner rounded-full overflow-hidden mb-4 border border-white/5">
+                        <div id="paletteTimerBar" class="h-full bg-gradient-to-r from-xmasGreen via-xmasGold to-xmasRed transition-all duration-75 ease-linear" style="width: 100%;"></div>
+                    </div>
+
+                    <!-- SVG Illustration Stage -->
+                    <div class="relative bg-cardInner rounded-2xl border border-cardBorder p-3 sm:p-4 mb-4 flex flex-col items-center justify-center overflow-hidden">
+                        <div id="svgStage" class="w-full max-w-[300px] aspect-square flex items-center justify-center">
+                            <!-- Inline SVG injected dynamically -->
+                        </div>
+                        <p id="paletteHintText" class="text-xs text-gray-400 mt-2 text-center">
+                            Study the 4 numbered zones carefully!
+                        </p>
+                    </div>
+
+                    <!-- Memorize Phase Skip Button -->
+                    <div id="paletteMemorizeActions">
+                        <button id="skipPaletteMemBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm bg-white text-bgDark hover:bg-gray-200 transition">
+                            I've Memorized It! Paint Now 🎨
+                        </button>
+                    </div>
+
+                    <!-- Repaint Phase Controls -->
+                    <div id="palettePaintControls" class="hidden">
+                        <!-- 4 Zone Selector Pills -->
+                        <div id="zonePillsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                            <!-- Zone buttons injected dynamically -->
+                        </div>
+
+                        <!-- Sliders Mount Point -->
+                        <div id="paletteSliderMount"></div>
+
+                        <div class="flex items-center gap-3 mt-5">
+                            <button id="palettePrevZoneBtn" type="button" class="px-4 py-3.5 rounded-2xl font-bold text-sm bg-cardInner hover:bg-gray-800 text-gray-300 border border-cardBorder transition disabled:opacity-40">
+                                ← Prev
+                            </button>
+                            <button id="paletteNextOrSubmitBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-xmasRed via-rose-500 to-amber-500 text-white hover:brightness-110 transition shadow-lg">
+                                Next Zone →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =====================================================================
+                 MODE 3: SANTA'S RUSH (60-SECOND FESTIVE ODD-SHADE-OUT)
+            ====================================================================== -->
+            <div id="view-rush" class="mode-view hidden animate-fade-up">
+                <!-- Rush Start -->
+                <div id="rush-start" class="text-center py-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-xmasIce/15 border border-xmasIce/30 text-xs font-semibold text-xmasIce mb-4">
+                        <span>60-Second Arcade</span>
+                        <span>•</span>
+                        <span>Eagle-Eye Challenge</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2">
+                        Santa's <span class="text-xmasIce">Rush.</span>
+                    </h1>
+                    <p class="text-sm text-gray-400 max-w-md mx-auto mb-6">
+                        Spot the ONE festive ornament with a slightly different shade! Grids scale from 2×2 up to 5×5 as your streak climbs. Wrong taps cost 3 seconds!
+                    </p>
+                    <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto mb-8 text-center">
+                        <div class="p-3 rounded-2xl bg-cardInner border border-cardBorder">
+                            <div class="text-lg font-black text-white">60s</div>
+                            <div class="text-[11px] text-gray-400">Time Limit</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-cardInner border border-cardBorder">
+                            <div class="text-lg font-black text-xmasGold">Combo</div>
+                            <div class="text-[11px] text-gray-400">Streak Bonus</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-cardInner border border-cardBorder">
+                            <div class="text-lg font-black text-xmasRed">-3.0s</div>
+                            <div class="text-[11px] text-gray-400">Miss Penalty</div>
+                        </div>
+                    </div>
+                    <button id="startRushBtn" type="button" class="w-full py-4 px-6 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 hover:brightness-110 active:scale-[0.99] transition shadow-xl shadow-sky-600/20">
+                        Start 60s Rush ⚡
+                    </button>
+                </div>
+
+                <!-- Rush Active Gameplay -->
+                <div id="rush-play" class="hidden">
+                    <!-- HUD Header -->
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <div class="bg-cardInner border border-cardBorder rounded-2xl p-2.5 text-center">
+                            <div class="text-[10px] uppercase font-bold text-gray-400">Time Left</div>
+                            <div id="rushClockText" class="text-lg sm:text-xl font-black font-mono text-white">60.0s</div>
+                        </div>
+                        <div class="bg-cardInner border border-cardBorder rounded-2xl p-2.5 text-center">
+                            <div class="text-[10px] uppercase font-bold text-gray-400">Score</div>
+                            <div id="rushScoreText" class="text-lg sm:text-xl font-black font-mono text-xmasGreen">0</div>
+                        </div>
+                        <div class="bg-cardInner border border-cardBorder rounded-2xl p-2.5 text-center">
+                            <div class="text-[10px] uppercase font-bold text-gray-400">Combo</div>
+                            <div id="rushComboText" class="text-lg sm:text-xl font-black font-mono text-xmasGold">1x</div>
+                        </div>
+                    </div>
+
+                    <!-- Festive Tile Grid Container -->
+                    <div id="rushGridWrapper" class="bg-cardInner border border-cardBorder rounded-2xl p-4 sm:p-5 aspect-square max-w-[360px] mx-auto flex items-center justify-center relative">
+                        <div id="rushGrid" class="w-full h-full grid gap-2.5">
+                            <!-- Tiles injected dynamically -->
+                        </div>
+                    </div>
+
+                    <p class="text-center text-xs text-gray-400 mt-3">
+                        Tap the tile with the subtle color difference!
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Shared Reusable HSL Slider Template (Moved dynamically between Warm-Up & Xmas Palette) -->
+    <div id="sharedHslBox" class="hidden">
+        <div class="space-y-3.5 bg-cardInner p-4 rounded-2xl border border-white/5">
+            <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-gray-300">Hue</span>
+                    <span id="hueVal" class="text-gray-400 font-mono">180°</span>
+                </div>
+                <input id="hueSlider" type="range" min="0" max="360" value="180" class="color-slider hue-track">
+            </div>
+            <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-gray-300">Saturation</span>
+                    <span id="satVal" class="text-gray-400 font-mono">70%</span>
+                </div>
+                <input id="satSlider" type="range" min="0" max="100" value="70" class="color-slider">
+            </div>
+            <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-gray-300">Lightness</span>
+                    <span id="lightVal" class="text-gray-400 font-mono">50%</span>
+                </div>
+                <input id="lightSlider" type="range" min="8" max="92" value="50" class="color-slider">
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center py-4 px-4 text-xs text-gray-500">
+        Crafted for <span class="text-gray-300 font-extrabold tracking-wide">SMCC IT CLUB</span> • Merry Christmas 🎄
+    </footer>
+
+    <!-- =====================================================================
+         END-OF-GAME RESULTS MODAL
+    ====================================================================== -->
+    <div id="resultsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-cardDark border border-cardBorder rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl animate-fade-up my-auto">
+            <div class="text-center">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-gray-300 mb-2">
+                    🏆 SMCC IT CLUB SCORE REPORT
+                </span>
+
+                <div id="modalMainScore" class="text-5xl sm:text-6xl font-black tracking-tight bg-gradient-to-r from-xmasGold via-yellow-200 to-xmasGreen bg-clip-text text-transparent my-1">
+                    94.2%
+                </div>
+
+                <div id="modalRankTitle" class="text-lg sm:text-xl font-extrabold text-white">
+                    Master Elf Colorist
+                </div>
+                <p id="modalRankSubtitle" class="text-xs sm:text-sm text-gray-400 mt-0.5 mb-5">
+                    Your holiday color perception is truly top tier!
+                </p>
+            </div>
+
+            <!-- Xmas Palette Side-by-Side SVG Comparison (Shown only for Xmas Palette mode) -->
+            <div id="paletteCompareSection" class="hidden mb-5">
+                <div class="grid grid-cols-2 gap-3 bg-cardInner p-3 rounded-2xl border border-cardBorder">
+                    <div class="text-center">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-xmasGreen mb-1.5">Original Palette</div>
+                        <div id="compareOriginalSvg" class="w-full max-w-[160px] mx-auto aspect-square"></div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-xmasGold mb-1.5">Your Artwork</div>
+                        <div id="compareUserSvg" class="w-full max-w-[160px] mx-auto aspect-square"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Breakdown List -->
+            <div id="modalBreakdownList" class="space-y-2 max-h-[240px] overflow-y-auto pr-1 mb-6">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="copyResultsBtn" type="button" class="py-3.5 px-4 rounded-2xl font-bold text-sm bg-cardInner hover:bg-gray-800 text-white border border-cardBorder transition flex items-center justify-center gap-2">
+                    <span>📋</span>
+                    <span>Copy Results</span>
+                </button>
+                <button id="closeResultsBtn" type="button" class="py-3.5 px-4 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-xmasRed to-rose-500 hover:brightness-110 text-white transition shadow-lg">
+                    Play Again 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HOW TO PLAY MODAL
+    ====================================================================== -->
+    <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardDark border border-cardBorder rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <span>🎄</span>
+                    <span>How to Play</span>
+                </h3>
+                <button id="closeHelpBtn" type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+            <div class="space-y-3.5 text-sm text-gray-300 leading-relaxed mb-6">
+                <div class="p-3 rounded-2xl bg-cardInner border border-white/5">
+                    <div class="font-bold text-xmasRed mb-0.5">🎁 1. Warm-Up (3-Color Memory)</div>
+                    <p class="text-xs text-gray-400">Memorize 3 holiday swatches in 4 seconds, then use the Hue, Saturation, and Lightness sliders to match each shade.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-cardInner border border-white/5">
+                    <div class="font-bold text-xmasGreen mb-0.5">🎨 2. Xmas Palette (Artwork Match)</div>
+                    <p class="text-xs text-gray-400">Study a festive illustration for 6 seconds. Once it turns into a grayscale blueprint, paint all 4 numbered zones back from memory!</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-cardInner border border-white/5">
+                    <div class="font-bold text-xmasIce mb-0.5">⚡ 3. Santa's Rush (60s Arcade)</div>
+                    <p class="text-xs text-gray-400">Find the single ornament with a slightly different color shade as fast as possible. Streaks grow the grid up to 5×5; wrong taps deduct 3 seconds.</p>
+                </div>
+            </div>
+            <button id="gotItBtn" type="button" class="w-full py-3 rounded-xl font-bold text-sm bg-white text-bgDark hover:bg-gray-200 transition">
+                Got It! Let's Play
+            </button>
+        </div>
+    </div>
+
+    <!-- Clipboard Toast Notification -->
+    <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-xmasGreen text-white text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+        ✅ Results copied to clipboard!
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * SMCC IT CLUB - XMAS COLOR CHALLENGE (100% ENGLISH EDITION)
+         * ============================================================================
+         */
+
+        // ----------------------------------------------------------------------------
+        // 1. WEB AUDIO SYNTHESIZER (CRISP CLICKS, TICKS & FESTIVE JINGLES)
+        // ----------------------------------------------------------------------------
+        const AudioFX = {
+            ctx: null,
+            enabled: true,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+            },
+            tone(freq, type = 'sine', duration = 0.1, vol = 0.1) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            },
+            click() { this.tone(620, 'sine', 0.07, 0.08); },
+            tick() { this.tone(880, 'triangle', 0.05, 0.05); },
+            success() {
+                this.tone(523.25, 'sine', 0.09, 0.1);
+                setTimeout(() => this.tone(659.25, 'sine', 0.12, 0.1), 70);
+            },
+            error() {
+                this.tone(180, 'sawtooth', 0.18, 0.1);
+            },
+            fanfare() {
+                const notes = [659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25];
+                const delays = [0, 160, 320, 560, 720, 880, 1120, 1280, 1440, 1600, 1760];
+                notes.forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.15, 0.09), delays[i]));
+            }
+        };
+
+        // ----------------------------------------------------------------------------
+        // 2. COLOR CONVERSION & CIELAB PERCEPTUAL DELTA-E SCORING
+        // ----------------------------------------------------------------------------
+        function hslToRgb(h, s, l) {
+            s /= 100;
+            l /= 100;
+            const k = n => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            return [
+                Math.round(255 * f(0)),
+                Math.round(255 * f(8)),
+                Math.round(255 * f(4))
+            ];
+        }
+
+        function hslToHex(h, s, l) {
+            const [r, g, b] = hslToRgb(h, s, l);
+            return "#" + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        function hslToCss(c) {
+            return `hsl(${c.h}, ${c.s}%, ${c.l}%)`;
+        }
+
+        function rgbToLab(rgb) {
+            let [r, g, b] = rgb.map(v => {
+                v /= 255;
+                return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92;
+            });
+            let x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047;
+            let y = (r * 0.2126 + g * 0.7152 + b * 0.0722) / 1.00000;
+            let z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+
+            [x, y, z] = [x, y, z].map(v => v > 0.008856 ? Math.pow(v, 1 / 3) : (7.787 * v) + 16 / 116);
+            return [(116 * y) - 16, 500 * (x - y), 200 * (y - z)];
+        }
+
+        function calculateAccuracy(hsl1, hsl2) {
+            const lab1 = rgbToLab(hslToRgb(hsl1.h, hsl1.s, hsl1.l));
+            const lab2 = rgbToLab(hslToRgb(hsl2.h, hsl2.s, hsl2.l));
+            const deltaE = Math.sqrt(
+                Math.pow(lab1[0] - lab2[0], 2) +
+                Math.pow(lab1[1] - lab2[1], 2) +
+                Math.pow(lab1[2] - lab2[2], 2)
+            );
+            const score = Math.max(0, 100 - deltaE * 1.15);
+            return Number(score.toFixed(1));
+        }
+
+        // ----------------------------------------------------------------------------
+        // 3. FESTIVE COLOR SWATCHES & SVG ILLUSTRATION SCENES
+        // ----------------------------------------------------------------------------
+        const FESTIVE_SWATCHES = [
+            { name: "Holly Berry Red", h: 356, s: 82, l: 52 },
+            { name: "Alpine Pine Green", h: 152, s: 72, l: 36 },
+            { name: "Starlight Gold", h: 43, s: 94, l: 55 },
+            { name: "Gingerbread Spice", h: 26, s: 66, l: 42 },
+            { name: "Glacier Frost Blue", h: 198, s: 86, l: 60 },
+            { name: "Candy Cane Pink", h: 338, s: 84, l: 64 },
+            { name: "Silent Night Navy", h: 224, s: 70, l: 40 },
+            { name: "Mistletoe Leaf", h: 134, s: 60, l: 48 },
+            { name: "Mulled Wine Berry", h: 326, s: 68, l: 38 },
+            { name: "Jingle Bell Brass", h: 48, s: 88, l: 50 }
+        ];
+
+        // 3 Rich Custom SVG Christmas Scenes with 4 Target Zones Each
+        const PALETTE_SCENES = {
+            tree: {
+                title: "Decorated Christmas Tree",
+                zones: [
+                    { label: "Star Topper", base: { h: 45, s: 95, l: 56 } },
+                    { label: "Pine Needles", base: { h: 148, s: 72, l: 36 } },
+                    { label: "Bauble Ornaments", base: { h: 355, s: 84, l: 52 } },
+                    { label: "Gift Box Ribbon", base: { h: 198, s: 85, l: 56 } }
+                ],
+                renderSvg(colors, activeIdx = -1, showPins = true) {
+                    const c0 = hslToCss(colors[0]);
+                    const c1 = hslToCss(colors[1]);
+                    const c2 = hslToCss(colors[2]);
+                    const c3 = hslToCss(colors[3]);
+                    const ring = (idx) => activeIdx === idx ? 'stroke="#ffffff" stroke-width="4"' : 'stroke="#0b0e14" stroke-width="2"';
+                    return `
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl">
+                        <!-- Subtle Backdrop Glow -->
+                        <circle cx="130" cy="130" r="115" fill="#161c28" />
+                        <!-- Tree Trunk -->
+                        <rect x="114" y="192" width="32" height="32" rx="4" fill="#5c3a21" stroke="#0b0e14" stroke-width="2"/>
+                        <!-- Zone 1: Pine Needles (3-tier Christmas Tree) -->
+                        <g class="svg-zone" onclick="selectPaletteZone(1)">
+                            <polygon points="130,44 74,112 186,112" fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                            <polygon points="130,84 58,158 202,158" fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                            <polygon points="130,124 44,200 216,200" fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 0: Star Topper -->
+                        <g class="svg-zone" onclick="selectPaletteZone(0)">
+                            <polygon points="130,14 137,31 155,31 141,42 146,59 130,49 114,59 119,42 105,31 123,31"
+                                fill="${c0}" ${ring(0)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 2: Bauble Ornaments -->
+                        <g class="svg-zone" onclick="selectPaletteZone(2)">
+                            <circle cx="110" cy="96" r="10" fill="${c2}" ${ring(2)}/>
+                            <circle cx="152" cy="100" r="9" fill="${c2}" ${ring(2)}/>
+                            <circle cx="94" cy="142" r="11" fill="${c2}" ${ring(2)}/>
+                            <circle cx="134" cy="136" r="10" fill="${c2}" ${ring(2)}/>
+                            <circle cx="168" cy="144" r="10" fill="${c2}" ${ring(2)}/>
+                            <circle cx="82" cy="184" r="11" fill="${c2}" ${ring(2)}/>
+                            <circle cx="128" cy="180" r="11" fill="${c2}" ${ring(2)}/>
+                            <circle cx="176" cy="184" r="11" fill="${c2}" ${ring(2)}/>
+                        </g>
+                        <!-- Zone 3: Gift Box & Ribbon -->
+                        <g class="svg-zone" onclick="selectPaletteZone(3)">
+                            <rect x="164" y="202" width="46" height="36" rx="5" fill="#e2e8f0" stroke="#0b0e14" stroke-width="2"/>
+                            <rect x="182" y="202" width="10" height="36" fill="${c3}" ${ring(3)}/>
+                            <rect x="164" y="215" width="46" height="10" fill="${c3}" ${ring(3)}/>
+                        </g>
+                        ${showPins ? renderCalloutPins([
+                            { x: 130, y: 38, num: 1, active: activeIdx === 0 },
+                            { x: 82, y: 122, num: 2, active: activeIdx === 1 },
+                            { x: 168, y: 144, num: 3, active: activeIdx === 2 },
+                            { x: 187, y: 220, num: 4, active: activeIdx === 3 }
+                        ]) : ''}
+                    </svg>`;
+                }
+            },
+            gingerbread: {
+                title: "Cozy Gingerbread House",
+                zones: [
+                    { label: "Frosting Roof", base: { h: 195, s: 82, l: 64 } },
+                    { label: "Cookie Walls", base: { h: 27, s: 68, l: 44 } },
+                    { label: "Candy Door", base: { h: 352, s: 85, l: 54 } },
+                    { label: "Mint Gumdrops", base: { h: 145, s: 74, l: 44 } }
+                ],
+                renderSvg(colors, activeIdx = -1, showPins = true) {
+                    const c0 = hslToCss(colors[0]);
+                    const c1 = hslToCss(colors[1]);
+                    const c2 = hslToCss(colors[2]);
+                    const c3 = hslToCss(colors[3]);
+                    const ring = (idx) => activeIdx === idx ? 'stroke="#ffffff" stroke-width="4"' : 'stroke="#0b0e14" stroke-width="2"';
+                    return `
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl">
+                        <circle cx="130" cy="130" r="115" fill="#161c28" />
+                        <!-- Snowy Ground -->
+                        <ellipse cx="130" cy="224" rx="95" ry="16" fill="#cbd5e1" />
+                        <!-- Zone 1: Cookie Walls -->
+                        <g class="svg-zone" onclick="selectPaletteZone(1)">
+                            <polygon points="62,122 130,66 198,122 198,218 62,218" fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 0: Frosting Roof -->
+                        <g class="svg-zone" onclick="selectPaletteZone(0)">
+                            <polygon points="44,128 130,52 216,128 202,142 130,78 58,142" fill="${c0}" ${ring(0)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 2: Candy Door & Window -->
+                        <g class="svg-zone" onclick="selectPaletteZone(2)">
+                            <path d="M110,218 L110,164 A20,20 0 0,1 150,164 L150,218 Z" fill="${c2}" ${ring(2)}/>
+                            <circle cx="130" cy="112" r="15" fill="${c2}" ${ring(2)}/>
+                        </g>
+                        <!-- Zone 3: Mint Gumdrops -->
+                        <g class="svg-zone" onclick="selectPaletteZone(3)">
+                            <path d="M68,218 A14,14 0 0,1 96,218 Z" fill="${c3}" ${ring(3)}/>
+                            <path d="M164,218 A14,14 0 0,1 192,218 Z" fill="${c3}" ${ring(3)}/>
+                            <circle cx="130" cy="54" r="9" fill="${c3}" ${ring(3)}/>
+                        </g>
+                        ${showPins ? renderCalloutPins([
+                            { x: 76, y: 102, num: 1, active: activeIdx === 0 },
+                            { x: 84, y: 162, num: 2, active: activeIdx === 1 },
+                            { x: 130, y: 184, num: 3, active: activeIdx === 2 },
+                            { x: 178, y: 210, num: 4, active: activeIdx === 3 }
+                        ]) : ''}
+                    </svg>`;
+                }
+            },
+            sleigh: {
+                title: "Santa's Gift Sleigh",
+                zones: [
+                    { label: "Sleigh Body", base: { h: 356, s: 86, l: 50 } },
+                    { label: "Golden Runners", base: { h: 44, s: 94, l: 54 } },
+                    { label: "Toy Sack", base: { h: 154, s: 70, l: 38 } },
+                    { label: "Starry Present", base: { h: 272, s: 72, l: 58 } }
+                ],
+                renderSvg(colors, activeIdx = -1, showPins = true) {
+                    const c0 = hslToCss(colors[0]);
+                    const c1 = hslToCss(colors[1]);
+                    const c2 = hslToCss(colors[2]);
+                    const c3 = hslToCss(colors[3]);
+                    const ring = (idx) => activeIdx === idx ? 'stroke="#ffffff" stroke-width="4"' : 'stroke="#0b0e14" stroke-width="2"';
+                    return `
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl">
+                        <circle cx="130" cy="130" r="115" fill="#161c28" />
+                        <!-- Zone 2: Toy Sack -->
+                        <g class="svg-zone" onclick="selectPaletteZone(2)">
+                            <ellipse cx="102" cy="116" rx="44" ry="48" fill="${c2}" ${ring(2)}/>
+                        </g>
+                        <!-- Zone 3: Starry Present -->
+                        <g class="svg-zone" onclick="selectPaletteZone(3)">
+                            <rect x="128" y="84" width="46" height="44" rx="6" transform="rotate(10 150 105)" fill="${c3}" ${ring(3)}/>
+                        </g>
+                        <!-- Zone 0: Sleigh Body -->
+                        <g class="svg-zone" onclick="selectPaletteZone(0)">
+                            <path d="M48,116 C56,116 68,136 92,136 L168,136 C188,136 196,112 212,112 C222,112 222,132 210,148 C196,168 178,182 150,182 L78,182 C56,182 44,162 44,134 C44,122 44,116 48,116 Z"
+                                fill="${c0}" ${ring(0)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 1: Golden Runners -->
+                        <g class="svg-zone" onclick="selectPaletteZone(1)">
+                            <path d="M42,204 L196,204 C216,204 226,188 220,174 C216,166 206,168 206,176 C206,184 200,192 190,192 L42,192 Z"
+                                fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                            <rect x="82" y="182" width="10" height="12" fill="${c1}" ${ring(1)}/>
+                            <rect x="156" y="182" width="10" height="12" fill="${c1}" ${ring(1)}/>
+                        </g>
+                        ${showPins ? renderCalloutPins([
+                            { x: 124, y: 158, num: 1, active: activeIdx === 0 },
+                            { x: 124, y: 198, num: 2, active: activeIdx === 1 },
+                            { x: 88, y: 102, num: 3, active: activeIdx === 2 },
+                            { x: 152, y: 104, num: 4, active: activeIdx === 3 }
+                        ]) : ''}
+                    </svg>`;
+                }
+            }
+        };
+
+        function renderCalloutPins(pins) {
+            return pins.map(p => `
+                <g transform="translate(${p.x}, ${p.y})" style="pointer-events: none;">
+                    <circle r="${p.active ? 13 : 11}" fill="${p.active ? '#ffffff' : '#0b0e14'}" stroke="${p.active ? '#10b981' : '#ffffff'}" stroke-width="2.5"/>
+                    <text y="4" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="11" fill="${p.active ? '#0b0e14' : '#ffffff'}">
+                        ${p.num}
+                    </text>
+                </g>
+            `).join('');
+        }
+
+        // ----------------------------------------------------------------------------
+        // 4. GLOBAL APPLICATION STATE
+        // ----------------------------------------------------------------------------
+        const appState = {
+            activeTab: 'palette', // 'warmup' | 'palette' | 'rush'
+            activeTimer: null,
+            lastShareText: '',
+            // Mode 1: Warm-Up
+            warmup: {
+                targets: [],
+                guesses: [],
+                index: 0
+            },
+            // Mode 2: Xmas Palette
+            palette: {
+                sceneKey: 'tree',
+                phase: 'start', // 'start' | 'memorize' | 'paint'
+                targets: [],
+                guesses: [],
+                zoneIndex: 0
+            },
+            // Mode 3: Santa's Rush
+            rush: {
+                timeLeft: 60.0,
+                score: 0,
+                streak: 0,
+                combo: 1,
+                oddIndex: 0
+            }
+        };
+
+        // ----------------------------------------------------------------------------
+        // 5. SHARED HSL SLIDERS CONTROLLER
+        // ----------------------------------------------------------------------------
+        const sharedHslBox = document.getElementById('sharedHslBox');
+        const hueSlider = document.getElementById('hueSlider');
+        const satSlider = document.getElementById('satSlider');
+        const lightSlider = document.getElementById('lightSlider');
+        const hueVal = document.getElementById('hueVal');
+        const satVal = document.getElementById('satVal');
+        const lightVal = document.getElementById('lightVal');
+
+        function mountSlidersTo(targetId, initialColor) {
+            const mountEl = document.getElementById(targetId);
+            sharedHslBox.classList.remove('hidden');
+            mountEl.appendChild(sharedHslBox);
+            hueSlider.value = initialColor.h;
+            satSlider.value = initialColor.s;
+            lightSlider.value = initialColor.l;
+            refreshSliderGradients();
+        }
+
+        function refreshSliderGradients() {
+            const h = Number(hueSlider.value);
+            const s = Number(satSlider.value);
+            const l = Number(lightSlider.value);
+            hueVal.textContent = `${h}°`;
+            satVal.textContent = `${s}%`;
+            lightVal.textContent = `${l}%`;
+            satSlider.style.background = `linear-gradient(to right, hsl(${h}, 0%, ${l}%), hsl(${h}, 100%, ${l}%))`;
+            lightSlider.style.background = `linear-gradient(to right, hsl(${h}, ${s}%, 8%), hsl(${h}, ${s}%, 50%), hsl(${h}, ${s}%, 92%))`;
+        }
+
+        function onSliderInput() {
+            refreshSliderGradients();
+            const c = {
+                h: Number(hueSlider.value),
+                s: Number(satSlider.value),
+                l: Number(lightSlider.value)
+            };
+
+            if (appState.activeTab === 'warmup') {
+                appState.warmup.guesses[appState.warmup.index] = c;
+                document.getElementById('warmupLivePreview').style.backgroundColor = hslToCss(c);
+                const dot = document.getElementById('warmupDotsNav').children[appState.warmup.index];
+                if (dot) {
+                    dot.style.backgroundColor = hslToCss(c);
+                    dot.style.color = c.l > 60 ? '#0b0e14' : '#ffffff';
+                }
+            } else if (appState.activeTab === 'palette' && appState.palette.phase === 'paint') {
+                appState.palette.guesses[appState.palette.zoneIndex] = c;
+                renderPaletteSvg();
+                updateZonePillsUI();
+            }
+        }
+
+        hueSlider.addEventListener('input', onSliderInput);
+        satSlider.addEventListener('input', onSliderInput);
+        lightSlider.addEventListener('input', onSliderInput);
+
+        // ----------------------------------------------------------------------------
+        // 6. TAB NAVIGATION
+        // ----------------------------------------------------------------------------
+        function clearAllTimers() {
+            if (appState.activeTimer) {
+                clearInterval(appState.activeTimer);
+                appState.activeTimer = null;
+            }
+        }
+
+        document.querySelectorAll('.mode-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                AudioFX.click();
+                clearAllTimers();
+                const targetTab = tab.dataset.tab;
+                appState.activeTab = targetTab;
+
+                document.querySelectorAll('.mode-tab').forEach(t => {
+                    t.classList.remove('active', 'bg-cardDark', 'text-white', 'border', 'border-xmasGreen/50', 'shadow-sm');
+                    t.classList.add('text-gray-400');
+                });
+                tab.classList.remove('text-gray-400');
+                tab.classList.add('active', 'bg-cardDark', 'text-white', 'border', 'border-xmasGreen/50', 'shadow-sm');
+
+                document.querySelectorAll('.mode-view').forEach(v => v.classList.add('hidden'));
+                document.getElementById(`view-${targetTab}`).classList.remove('hidden');
+
+                // Reset sub-views to start screen of selected mode
+                resetModeToStart(targetTab);
+            });
+        });
+
+        function resetModeToStart(mode) {
+            if (mode === 'warmup') {
+                document.getElementById('warmup-start').classList.remove('hidden');
+                document.getElementById('warmup-memorize').classList.add('hidden');
+                document.getElementById('warmup-recreate').classList.add('hidden');
+            } else if (mode === 'palette') {
+                appState.palette.phase = 'start';
+                document.getElementById('palette-start').classList.remove('hidden');
+                document.getElementById('palette-play').classList.add('hidden');
+            } else if (mode === 'rush') {
+                document.getElementById('rush-start').classList.remove('hidden');
+                document.getElementById('rush-play').classList.add('hidden');
+            }
+        }
+
+        // ----------------------------------------------------------------------------
+        // 7. MODE 1 LOGIC: WARM-UP (3-COLOR MEMORY)
+        // ----------------------------------------------------------------------------
+        function startWarmup() {
+            AudioFX.click();
+            const shuffled = [...FESTIVE_SWATCHES].sort(() => Math.random() - 0.5).slice(0, 3);
+            appState.warmup.targets = shuffled.map(item => {
+                const h = (item.h + Math.floor(Math.random() * 14) - 7 + 360) % 360;
+                const s = Math.min(95, Math.max(35, item.s + Math.floor(Math.random() * 12) - 6));
+                const l = Math.min(78, Math.max(25, item.l + Math.floor(Math.random() * 10) - 5));
+                return { name: item.name, h, s, l, hex: hslToHex(h, s, l) };
+            });
+            appState.warmup.guesses = Array.from({ length: 3 }, () => ({
+                h: Math.floor(Math.random() * 360),
+                s: 65,
+                l: 50
+            }));
+            appState.warmup.index = 0;
+
+            document.getElementById('warmupSwatches').innerHTML = appState.warmup.targets.map((c, idx) => `
+                <div class="bg-cardInner p-3 rounded-2xl border border-white/10 flex flex-col items-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-inner mb-2 border border-white/15" style="background-color: ${c.hex};"></div>
+                    <span class="text-xs font-extrabold text-white">#${idx + 1}</span>
+                    <span class="text-[10px] text-gray-400 text-center mt-0.5 line-clamp-1">${c.name}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('warmup-start').classList.add('hidden');
+            document.getElementById('warmup-memorize').classList.remove('hidden');
+
+            let rem = 4000;
+            const total = 4000;
+            let lastSec = 4;
+            const timerText = document.getElementById('warmupTimerText');
+            const timerBar = document.getElementById('warmupTimerBar');
+            timerText.textContent = '4.0s';
+            timerBar.style.width = '100%';
+
+            clearAllTimers();
+            appState.activeTimer = setInterval(() => {
+                rem -= 50;
+                if (rem <= 0) {
+                    clearAllTimers();
+                    enterWarmupRecreate();
+                    return;
+                }
+                const sec = rem / 1000;
+                timerText.textContent = `${sec.toFixed(1)}s`;
+                timerBar.style.width = `${(rem / total) * 100}%`;
+                if (Math.ceil(sec) < lastSec) {
+                    lastSec = Math.ceil(sec);
+                    AudioFX.tick();
+                }
+            }, 50);
+        }
+
+        function enterWarmupRecreate() {
+            clearAllTimers();
+            AudioFX.click();
+            document.getElementById('warmup-memorize').classList.add('hidden');
+            document.getElementById('warmup-recreate').classList.remove('hidden');
+            renderWarmupStep(0);
+        }
+
+        function renderWarmupStep(idx) {
+            appState.warmup.index = idx;
+            const current = appState.warmup.guesses[idx];
+
+            document.getElementById('warmupStepText').textContent = `Swatch ${idx + 1} of 3`;
+            document.getElementById('warmupSlotBadge').textContent = `#${idx + 1}`;
+            document.getElementById('warmupLivePreview').style.backgroundColor = hslToCss(current);
+
+            document.getElementById('warmupDotsNav').innerHTML = appState.warmup.guesses.map((g, i) => `
+                <button type="button" onclick="renderWarmupStep(${i})"
+                    class="w-9 h-9 rounded-full font-black text-xs transition ${i === idx ? 'ring-2 ring-white scale-110' : 'opacity-75'}"
+                    style="background-color: ${hslToCss(g)}; color: ${g.l > 60 ? '#0b0e14' : '#ffffff'};">
+                    ${i + 1}
+                </button>
+            `).join('');
+
+            mountSlidersTo('warmupSliderMount', current);
+
+            document.getElementById('warmupPrevBtn').disabled = idx === 0;
+            const nextBtn = document.getElementById('warmupNextBtn');
+            if (idx === 2) {
+                nextBtn.textContent = 'Submit & Reveal Score 🎉';
+                nextBtn.className = 'flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-xmasRed via-rose-500 to-amber-500 text-white hover:brightness-110 transition shadow-lg';
+            } else {
+                nextBtn.textContent = 'Next Swatch →';
+                nextBtn.className = 'flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-xmasGreen to-emerald-500 text-white hover:brightness-110 transition shadow-lg';
+            }
+        }
+        window.renderWarmupStep = renderWarmupStep;
+
+        function finishWarmup() {
+            AudioFX.fanfare();
+            const items = appState.warmup.targets.map((t, i) => {
+                const g = appState.warmup.guesses[i];
+                const acc = calculateAccuracy(t, g);
+                return {
+                    label: `#${i + 1} ${t.name}`,
+                    targetHex: t.hex,
+                    userHex: hslToHex(g.h, g.s, g.l),
+                    accuracy: acc
+                };
+            });
+            const avg = Number((items.reduce((sum, x) => sum + x.accuracy, 0) / items.length).toFixed(1));
+            const blocks = items.map(d => d.accuracy >= 90 ? '🟩' : d.accuracy >= 75 ? '🟨' : '🟥').join('');
+            const shareText = `🎄 SMCC IT CLUB • Xmas Color Challenge\nMode: Warm-Up (3-Color Memory)\nAccuracy: ${avg}%\n${blocks}\nCan you beat my holiday color memory?`;
+
+            openResultsModal({
+                mainScore: `${avg}%`,
+                rankTitle: avg >= 92 ? 'Master Elf Colorist' : avg >= 80 ? "Santa's Art Director" : 'Reindeer Rookie',
+                rankSubtitle: avg >= 92 ? 'Pinpoint holiday shade recall!' : avg >= 80 ? 'Impressive eye for festive hues!' : 'Warm-up complete — ready for another round?',
+                items,
+                showPaletteCompare: false,
+                shareText
+            });
+        }
+
+        document.getElementById('startWarmupBtn').addEventListener('click', startWarmup);
+        document.getElementById('skipWarmupBtn').addEventListener('click', enterWarmupRecreate);
+        document.getElementById('warmupPrevBtn').addEventListener('click', () => {
+            if (appState.warmup.index > 0) {
+                AudioFX.click();
+                renderWarmupStep(appState.warmup.index - 1);
+            }
+        });
+        document.getElementById('warmupNextBtn').addEventListener('click', () => {
+            if (appState.warmup.index < 2) {
+                AudioFX.click();
+                renderWarmupStep(appState.warmup.index + 1);
+            } else {
+                finishWarmup();
+            }
+        });
+
+        // ----------------------------------------------------------------------------
+        // 8. MODE 2 LOGIC: XMAS PALETTE (FESTIVE ILLUSTRATION COLOR MATCH)
+        // ----------------------------------------------------------------------------
+        document.querySelectorAll('.scene-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                AudioFX.click();
+                document.querySelectorAll('.scene-btn').forEach(b => {
+                    b.classList.remove('active', 'border-2', 'border-xmasGreen', 'bg-xmasGreen/10');
+                    b.classList.add('border', 'border-cardBorder', 'bg-cardInner');
+                });
+                btn.classList.remove('border', 'border-cardBorder', 'bg-cardInner');
+                btn.classList.add('active', 'border-2', 'border-xmasGreen', 'bg-xmasGreen/10');
+                appState.palette.sceneKey = btn.dataset.scene;
+            });
+        });
+
+        function startPaletteChallenge() {
+            AudioFX.click();
+            const scene = PALETTE_SCENES[appState.palette.sceneKey];
+
+            // Generate subtle random variations on the artist's festive palette so every run is fresh
+            appState.palette.targets = scene.zones.map(z => {
+                const h = (z.base.h + Math.floor(Math.random() * 16) - 8 + 360) % 360;
+                const s = Math.min(96, Math.max(45, z.base.s + Math.floor(Math.random() * 12) - 6));
+                const l = Math.min(72, Math.max(30, z.base.l + Math.floor(Math.random() * 10) - 5));
+                return { label: z.label, h, s, l, hex: hslToHex(h, s, l) };
+            });
+
+            // Monochrome blueprint defaults for Phase 2
+            appState.palette.guesses = [
+                { h: 210, s: 8, l: 68 },
+                { h: 210, s: 8, l: 50 },
+                { h: 210, s: 8, l: 38 },
+                { h: 210, s: 8, l: 60 }
+            ];
+            appState.palette.zoneIndex = 0;
+            appState.palette.phase = 'memorize';
+
+            document.getElementById('palette-start').classList.add('hidden');
+            document.getElementById('palette-play').classList.remove('hidden');
+            document.getElementById('paletteTimerWrap').classList.remove('hidden');
+            document.getElementById('paletteMemorizeActions').classList.remove('hidden');
+            document.getElementById('palettePaintControls').classList.add('hidden');
+            document.getElementById('paletteSceneTitle').textContent = scene.title;
+            document.getElementById('paletteHintText').textContent = 'Memorize the colors of all 4 numbered zones!';
+
+            renderPaletteSvg();
+
+            let rem = 6000;
+            const total = 6000;
+            let lastSec = 6;
+            const badge = document.getElementById('palettePhaseBadge');
+            const bar = document.getElementById('paletteTimerBar');
+            badge.textContent = 'Phase 1: Memorize (6.0s)';
+            badge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-xmasGold/15 text-xmasGold border border-xmasGold/30';
+            bar.style.width = '100%';
+
+            clearAllTimers();
+            appState.activeTimer = setInterval(() => {
+                rem -= 50;
+                if (rem <= 0) {
+                    clearAllTimers();
+                    enterPalettePaintPhase();
+                    return;
+                }
+                const sec = rem / 1000;
+                badge.textContent = `Phase 1: Memorize (${sec.toFixed(1)}s)`;
+                bar.style.width = `${(rem / total) * 100}%`;
+                if (Math.ceil(sec) < lastSec) {
+                    lastSec = Math.ceil(sec);
+                    AudioFX.tick();
+                }
+            }, 50);
+        }
+
+        function enterPalettePaintPhase() {
+            clearAllTimers();
+            AudioFX.click();
+            appState.palette.phase = 'paint';
+
+            document.getElementById('paletteTimerWrap').classList.add('hidden');
+            document.getElementById('paletteMemorizeActions').classList.add('hidden');
+            document.getElementById('palettePaintControls').classList.remove('hidden');
+
+            const badge = document.getElementById('palettePhaseBadge');
+            badge.textContent = 'Phase 2: Repaint Blueprint';
+            badge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-xmasGreen/15 text-xmasGreen border border-xmasGreen/30';
+            document.getElementById('paletteHintText').textContent = 'Tap any numbered zone on the artwork or buttons below to paint!';
+
+            selectPaletteZone(0);
+        }
+
+        function selectPaletteZone(idx) {
+            if (appState.palette.phase !== 'paint') return;
+            appState.palette.zoneIndex = idx;
+            renderPaletteSvg();
+            updateZonePillsUI();
+            mountSlidersTo('paletteSliderMount', appState.palette.guesses[idx]);
+
+            document.getElementById('palettePrevZoneBtn').disabled = idx === 0;
+            const nextBtn = document.getElementById('paletteNextOrSubmitBtn');
+            if (idx === 3) {
+                nextBtn.textContent = 'Reveal & Score Artwork 🎉';
+            } else {
+                nextBtn.textContent = 'Next Zone →';
+            }
+        }
+        window.selectPaletteZone = selectPaletteZone;
+
+        function renderPaletteSvg() {
+            const scene = PALETTE_SCENES[appState.palette.sceneKey];
+            const isMem = appState.palette.phase === 'memorize';
+            const colors = isMem ? appState.palette.targets : appState.palette.guesses;
+            const activeIdx = isMem ? -1 : appState.palette.zoneIndex;
+            document.getElementById('svgStage').innerHTML = scene.renderSvg(colors, activeIdx, true);
+        }
+
+        function updateZonePillsUI() {
+            const scene = PALETTE_SCENES[appState.palette.sceneKey];
+            const container = document.getElementById('zonePillsContainer');
+            container.innerHTML = scene.zones.map((z, idx) => {
+                const g = appState.palette.guesses[idx];
+                const isActive = idx === appState.palette.zoneIndex;
+                return `
+                    <button type="button" onclick="selectPaletteZone(${idx})"
+                        class="p-2 rounded-xl border text-left transition flex items-center gap-2 ${isActive ? 'border-white bg-white/10' : 'border-cardBorder bg-cardInner hover:border-gray-600'}">
+                        <span class="w-5 h-5 rounded-full flex-shrink-0 border border-white/25 flex items-center justify-center text-[10px] font-black"
+                            style="background-color: ${hslToCss(g)}; color: ${g.l > 60 ? '#0b0e14' : '#ffffff'};">
+                            ${idx + 1}
+                        </span>
+                        <span class="text-[11px] font-bold text-gray-200 truncate">${z.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function finishPaletteChallenge() {
+            AudioFX.fanfare();
+            const scene = PALETTE_SCENES[appState.palette.sceneKey];
+            const items = appState.palette.targets.map((t, i) => {
+                const g = appState.palette.guesses[i];
+                const acc = calculateAccuracy(t, g);
+                return {
+                    label: `#${i + 1} ${t.label}`,
+                    targetHex: t.hex,
+                    userHex: hslToHex(g.h, g.s, g.l),
+                    accuracy: acc
+                };
+            });
+            const avg = Number((items.reduce((sum, x) => sum + x.accuracy, 0) / items.length).toFixed(1));
+            const blocks = items.map(d => d.accuracy >= 90 ? '🟩' : d.accuracy >= 75 ? '🟨' : '🟥').join('');
+            const shareText = `🎨 SMCC IT CLUB • Xmas Palette\nArtwork: ${scene.title}\nRestoration Score: ${avg}%\n${blocks}\nTry restoring the holiday illustration!`;
+
+            // Populate side-by-side SVGs
+            document.getElementById('compareOriginalSvg').innerHTML = scene.renderSvg(appState.palette.targets, -1, false);
+            document.getElementById('compareUserSvg').innerHTML = scene.renderSvg(appState.palette.guesses, -1, false);
+
+            openResultsModal({
+                mainScore: `${avg}%`,
+                rankTitle: avg >= 92 ? "Santa's Art Director" : avg >= 78 ? 'Master Elf Colorist' : 'Festive Apprentice',
+                rankSubtitle: avg >= 92 ? 'Museum-worthy holiday restoration!' : avg >= 78 ? 'Great eye for festive color harmony!' : 'Compare your palette side-by-side below!',
+                items,
+                showPaletteCompare: true,
+                shareText
+            });
+        }
+
+        document.getElementById('startPaletteBtn').addEventListener('click', startPaletteChallenge);
+        document.getElementById('skipPaletteMemBtn').addEventListener('click', enterPalettePaintPhase);
+        document.getElementById('palettePrevZoneBtn').addEventListener('click', () => {
+            if (appState.palette.zoneIndex > 0) {
+                AudioFX.click();
+                selectPaletteZone(appState.palette.zoneIndex - 1);
+            }
+        });
+        document.getElementById('paletteNextOrSubmitBtn').addEventListener('click', () => {
+            if (appState.palette.zoneIndex < 3) {
+                AudioFX.click();
+                selectPaletteZone(appState.palette.zoneIndex + 1);
+            } else {
+                finishPaletteChallenge();
+            }
+        });
+
+        // ----------------------------------------------------------------------------
+        // 9. MODE 3 LOGIC: SANTA'S RUSH (60-SECOND FESTIVE ODD-SHADE-OUT)
+        // ----------------------------------------------------------------------------
+        const RUSH_ICONS = ['🎄', '🎁', '🔔', '❄️', '⭐', '🦌', '🧦', '🕯️'];
+
+        function startRushMode() {
+            AudioFX.click();
+            appState.rush.timeLeft = 60.0;
+            appState.rush.score = 0;
+            appState.rush.streak = 0;
+            appState.rush.combo = 1;
+
+            document.getElementById('rush-start').classList.add('hidden');
+            document.getElementById('rush-play').classList.remove('hidden');
+
+            updateRushHud();
+            spawnRushRound();
+
+            clearAllTimers();
+            appState.activeTimer = setInterval(() => {
+                appState.rush.timeLeft = Math.max(0, appState.rush.timeLeft - 0.1);
+                updateRushHud();
+                if (appState.rush.timeLeft <= 0) {
+                    clearAllTimers();
+                    finishRushMode();
+                }
+            }, 100);
+        }
+
+        function updateRushHud() {
+            const clockEl = document.getElementById('rushClockText');
+            clockEl.textContent = `${appState.rush.timeLeft.toFixed(1)}s`;
+            clockEl.className = appState.rush.timeLeft <= 10
+                ? 'text-lg sm:text-xl font-black font-mono text-xmasRed animate-pulse'
+                : 'text-lg sm:text-xl font-black font-mono text-white';
+
+            document.getElementById('rushScoreText').textContent = appState.rush.score;
+            document.getElementById('rushComboText').textContent = `${appState.rush.combo}x`;
+        }
+
+        function spawnRushRound() {
+            const streak = appState.rush.streak;
+            // Grid scales from 2x2 -> 3x3 -> 4x4 -> 5x5
+            const size = streak < 3 ? 2 : streak < 7 ? 3 : streak < 13 ? 4 : 5;
+            const totalTiles = size * size;
+            const oddIndex = Math.floor(Math.random() * totalTiles);
+            appState.rush.oddIndex = oddIndex;
+
+            // Pick a rich festive base color
+            const baseHue = Math.floor(Math.random() * 360);
+            const baseSat = Math.floor(Math.random() * 25) + 65; // 65-90%
+            const baseLight = Math.floor(Math.random() * 22) + 38; // 38-60%
+
+            // Perceptual shift decreases as streak increases (minimum 4.5% lightness / 6 deg hue)
+            const difficultyStep = Math.max(4.5, 18 - streak * 0.85);
+            const dir = Math.random() > 0.5 ? 1 : -1;
+            const oddLight = Math.min(86, Math.max(18, baseLight + dir * difficultyStep));
+            const oddHue = (baseHue + dir * Math.max(3, Math.round(difficultyStep * 0.6)) + 360) % 360;
+
+            const baseCss = `hsl(${baseHue}, ${baseSat}%, ${baseLight}%)`;
+            const oddCss = `hsl(${oddHue}, ${baseSat}%, ${oddLight}%)`;
+            const icon = RUSH_ICONS[streak % RUSH_ICONS.length];
+
+            const gridEl = document.getElementById('rushGrid');
+            gridEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            gridEl.innerHTML = Array.from({ length: totalTiles }, (_, idx) => {
+                const isOdd = idx === oddIndex;
+                return `
+                    <button type="button" onclick="handleRushTileClick(${idx})"
+                        class="w-full h-full rounded-2xl flex items-center justify-center text-xl sm:text-2xl shadow-md border border-white/10 transition-transform active:scale-95 hover:brightness-105"
+                        style="background-color: ${isOdd ? oddCss : baseCss};">
+                        <span class="drop-shadow-sm select-none pointer-events-none">${icon}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.handleRushTileClick = function(idx) {
+            if (appState.rush.timeLeft <= 0) return;
+
+            if (idx === appState.rush.oddIndex) {
+                AudioFX.success();
+                appState.rush.streak += 1;
+                appState.rush.combo = Math.min(5, 1 + Math.floor(appState.rush.streak / 3));
+                appState.rush.score += 100 * appState.rush.combo;
+                updateRushHud();
+                spawnRushRound();
+            } else {
+                AudioFX.error();
+                appState.rush.streak = 0;
+                appState.rush.combo = 1;
+                appState.rush.timeLeft = Math.max(0, appState.rush.timeLeft - 3.0);
+                updateRushHud();
+
+                const wrapper = document.getElementById('rushGridWrapper');
+                wrapper.classList.remove('animate-shake');
+                void wrapper.offsetWidth;
+                wrapper.classList.add('animate-shake');
+
+                if (appState.rush.timeLeft <= 0) {
+                    clearAllTimers();
+                    finishRushMode();
+                }
+            }
+        };
+
+        function finishRushMode() {
+            AudioFX.fanfare();
+            const score = appState.rush.score;
+            const rankTitle = score >= 3500 ? 'Eagle-Eye Santa' : score >= 1800 ? 'Master Elf Scout' : 'Reindeer Rookie';
+            const rankSubtitle = score >= 3500
+                ? 'Unstoppable holiday color reflexes!'
+                : score >= 1800
+                ? 'Sharp eyes under festive pressure!'
+                : 'Watch out for the -3s penalty and keep your streak alive!';
+
+            const shareText = `⚡ SMCC IT CLUB • Santa's Rush\n60-Second Score: ${score} pts\nRank: ${rankTitle}\nCan you spot the odd holiday shade faster?`;
+
+            openResultsModal({
+                mainScore: `${score} pts`,
+                rankTitle,
+                rankSubtitle,
+                items: [
+                    { label: 'Final Arcade Score', targetHex: '#10B981', userHex: '#38BDF8', accuracy: `${score} pts` },
+                    { label: 'Peak Multiplier', targetHex: '#F59E0B', userHex: '#EF4444', accuracy: `Up to 5x` }
+                ],
+                showPaletteCompare: false,
+                isRush: true,
+                shareText
+            });
+        }
+
+        document.getElementById('startRushBtn').addEventListener('click', startRushMode);
+
+        // ----------------------------------------------------------------------------
+        // 10. SHARED RESULTS MODAL & CLIPBOARD SHARE
+        // ----------------------------------------------------------------------------
+        const resultsModal = document.getElementById('resultsModal');
+
+        function openResultsModal({ mainScore, rankTitle, rankSubtitle, items, showPaletteCompare, isRush = false, shareText }) {
+            appState.lastShareText = shareText;
+            document.getElementById('modalMainScore').textContent = mainScore;
+            document.getElementById('modalRankTitle').textContent = rankTitle;
+            document.getElementById('modalRankSubtitle').textContent = rankSubtitle;
+
+            const compareSec = document.getElementById('paletteCompareSection');
+            if (showPaletteCompare) {
+                compareSec.classList.remove('hidden');
+            } else {
+                compareSec.classList.add('hidden');
+            }
+
+            const listEl = document.getElementById('modalBreakdownList');
+            if (isRush) {
+                listEl.innerHTML = items.map(item => `
+                    <div class="flex items-center justify-between bg-cardInner p-3 rounded-2xl border border-white/5">
+                        <span class="text-xs font-bold text-gray-300">${item.label}</span>
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-black font-mono text-xmasIce bg-xmasIce/15">${item.accuracy}</span>
+                    </div>
+                `).join('');
+            } else {
+                listEl.innerHTML = items.map(item => {
+                    const badgeClass = item.accuracy >= 90 ? 'text-xmasGreen bg-xmasGreen/15'
+                        : item.accuracy >= 75 ? 'text-xmasGold bg-xmasGold/15'
+                        : 'text-xmasRed bg-xmasRed/15';
+                    return `
+                        <div class="flex items-center justify-between bg-cardInner p-3 rounded-2xl border border-white/5">
+                            <div class="flex items-center gap-3">
+                                <div class="flex -space-x-2">
+                                    <div class="w-9 h-9 rounded-xl border-2 border-cardDark shadow" style="background-color: ${item.targetHex};" title="Original"></div>
+                                    <div class="w-9 h-9 rounded-xl border-2 border-cardDark shadow" style="background-color: ${item.userHex};" title="Yours"></div>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-white">${item.label}</div>
+                                    <div class="text-[11px] font-mono text-gray-400">Target ${item.targetHex} • Yours ${item.userHex}</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl text-xs font-black font-mono ${badgeClass}">
+                                ${item.accuracy}%
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            resultsModal.classList.remove('hidden');
+        }
+
+        document.getElementById('closeResultsBtn').addEventListener('click', () => {
+            AudioFX.click();
+            resultsModal.classList.add('hidden');
+            resetModeToStart(appState.activeTab);
+        });
+
+        document.getElementById('copyResultsBtn').addEventListener('click', () => {
+            AudioFX.click();
+            const ta = document.createElement('textarea');
+            ta.value = appState.lastShareText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                const toast = document.getElementById('toastMsg');
+                toast.classList.remove('opacity-0');
+                setTimeout(() => toast.classList.add('opacity-0'), 2500);
+            } catch (e) {}
+            document.body.removeChild(ta);
+        });
+
+        // Sound & How to Play Modals
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            AudioFX.enabled = !AudioFX.enabled;
+            document.getElementById('soundIcon').textContent = AudioFX.enabled ? '🔊' : '🔇';
+            if (AudioFX.enabled) AudioFX.click();
+        });
+
+        const helpModal = document.getElementById('helpModal');
+        document.getElementById('howToPlayBtn').addEventListener('click', () => {
+            AudioFX.click();
+            helpModal.classList.remove('hidden');
+        });
+        [document.getElementById('closeHelpBtn'), document.getElementById('gotItBtn')].forEach(btn => {
+            btn.addEventListener('click', () => {
+                AudioFX.click();
+                helpModal.classList.add('hidden');
+            });
+        });
+
+        // ----------------------------------------------------------------------------
+        // 11. BACKGROUND SNOWFALL CANVAS
+        // ----------------------------------------------------------------------------
+        (function initSnow() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let w, h, flakes;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+
+            function spawn() {
+                const count = Math.min(75, Math.floor(window.innerWidth / 16));
+                flakes = Array.from({ length: count }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.4 + 0.9,
+                    vy: Math.random() * 0.75 + 0.25,
+                    vx: Math.random() * 0.5 - 0.25,
+                    a: Math.random() * 0.45 + 0.2
+                }));
+            }
+
+            function loop() {
+                ctx.clearRect(0, 0, w, h);
+                flakes.forEach(f => {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+                    ctx.fill();
+                    f.y += f.vy;
+                    f.x += f.vx;
+                    if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+                    if (f.x > w) f.x = 0;
+                    if (f.x < 0) f.x = w;
+                });
+                requestAnimationFrame(loop);
+            }
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('load', () => {
+                resize();
+                spawn();
+                loop();
+            });
+        })();
+    </script>
+</body>
+</html>
