@@ -1,4 +1,4 @@
-<!DOCTYPE html>index.html
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -278,10 +278,10 @@
             </div>
 
             <!-- =====================================================================
-                 MODE 2: XMAS PALETTE (FESTIVE ILLUSTRATION COLOR MATCH)
+                 MODE 2: XMAS PALETTE (RANDOMIZED FESTIVE ILLUSTRATION COLOR MATCH)
             ====================================================================== -->
             <div id="view-palette" class="mode-view animate-fade-up">
-                <!-- Palette Start / Scene Picker -->
+                <!-- Palette Start (Automatic Random Artwork & Colors) -->
                 <div id="palette-start" class="text-center">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-xmasGreen/15 border border-xmasGreen/30 text-xs font-semibold text-xmasGreen mb-3">
                         <span>Signature Feature</span>
@@ -295,24 +295,18 @@
                         Memorize a vibrant Christmas illustration for 6 seconds. When it turns into a monochrome blueprint, repaint all 4 highlighted zones from memory!
                     </p>
 
-                    <!-- Scene Selector Cards -->
-                    <div class="text-left mb-6">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5 text-center">
-                            Choose Holiday Artwork
-                        </label>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <button type="button" data-scene="tree" class="scene-btn active p-3 rounded-2xl border-2 border-xmasGreen bg-xmasGreen/10 transition text-center">
-                                <div class="text-2xl mb-1">🎄</div>
-                                <div class="text-xs font-bold text-white leading-tight">Decorated Tree</div>
-                            </button>
-                            <button type="button" data-scene="gingerbread" class="scene-btn p-3 rounded-2xl border border-cardBorder bg-cardInner hover:border-gray-600 transition text-center">
-                                <div class="text-2xl mb-1">🏠</div>
-                                <div class="text-xs font-bold text-white leading-tight">Gingerbread House</div>
-                            </button>
-                            <button type="button" data-scene="sleigh" class="scene-btn p-3 rounded-2xl border border-cardBorder bg-cardInner hover:border-gray-600 transition text-center">
-                                <div class="text-2xl mb-1">🛷</div>
-                                <div class="text-xs font-bold text-white leading-tight">Santa's Sleigh</div>
-                            </button>
+                    <!-- Mystery Randomizer Info Box (No manual scene picker) -->
+                    <div class="mb-6 p-4 rounded-2xl border border-cardBorder bg-cardInner flex items-center justify-center gap-3.5 text-left max-w-md mx-auto">
+                        <div class="w-12 h-12 rounded-xl bg-xmasGreen/15 border border-xmasGreen/30 flex items-center justify-center text-2xl flex-shrink-0">
+                            🎲
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-xmasGreen">
+                                Mystery Artwork &amp; Random Colors
+                            </div>
+                            <p class="text-xs text-gray-400 mt-0.5 leading-relaxed">
+                                Every play automatically deals 1 of 7 holiday illustrations (Tree, Snowman, Elf, Reindeer, Santa &amp; more) with a newly shuffled color pattern!
+                            </p>
                         </div>
                     </div>
 
@@ -431,9 +425,9 @@
                         </div>
                     </div>
 
-                    <!-- Festive Tile Grid Container -->
-                    <div id="rushGridWrapper" class="bg-cardInner border border-cardBorder rounded-2xl p-4 sm:p-5 aspect-square max-w-[360px] mx-auto flex items-center justify-center relative">
-                        <div id="rushGrid" class="w-full h-full grid gap-2.5">
+                    <!-- Festive Tile Grid Container (Enlarged for bigger pictures) -->
+                    <div id="rushGridWrapper" class="bg-cardInner border border-cardBorder rounded-2xl p-3 sm:p-4 aspect-square max-w-[440px] mx-auto flex items-center justify-center relative">
+                        <div id="rushGrid" class="w-full h-full grid gap-2 sm:gap-2.5">
                             <!-- Tiles injected dynamically -->
                         </div>
                     </div>
@@ -554,7 +548,7 @@
                 </div>
                 <div class="p-3 rounded-2xl bg-cardInner border border-white/5">
                     <div class="font-bold text-xmasGreen mb-0.5">🎨 2. Xmas Palette (Artwork Match)</div>
-                    <p class="text-xs text-gray-400">Study a festive illustration for 6 seconds. Once it turns into a grayscale blueprint, paint all 4 numbered zones back from memory!</p>
+                    <p class="text-xs text-gray-400">Study a randomly dealt festive illustration for 6 seconds. Once it turns into a grayscale blueprint, paint all 4 numbered zones back from memory!</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cardInner border border-white/5">
                     <div class="font-bold text-xmasIce mb-0.5">⚡ 3. Santa's Rush (60s Arcade)</div>
@@ -691,15 +685,42 @@
             { name: "Jingle Bell Brass", h: 48, s: 88, l: 50 }
         ];
 
-        // 3 Rich Custom SVG Christmas Scenes with 4 Target Zones Each
+        // Generates 4 distinct, high-contrast festive colors and shuffles their order on every play
+        function generateRandomizedFestivePalette() {
+            const baseHue = Math.floor(Math.random() * 360);
+            const hueOffsets = [0, 80, 170, 260].map(offset =>
+                (baseHue + offset + Math.floor(Math.random() * 26) - 13 + 360) % 360
+            );
+            const satLightTiers = [
+                { s: Math.floor(Math.random() * 16) + 80, l: Math.floor(Math.random() * 10) + 50 },
+                { s: Math.floor(Math.random() * 18) + 68, l: Math.floor(Math.random() * 10) + 34 },
+                { s: Math.floor(Math.random() * 16) + 76, l: Math.floor(Math.random() * 10) + 58 },
+                { s: Math.floor(Math.random() * 20) + 64, l: Math.floor(Math.random() * 10) + 42 }
+            ].sort(() => Math.random() - 0.5);
+
+            const colors = hueOffsets.map((h, i) => {
+                const s = satLightTiers[i].s;
+                const l = satLightTiers[i].l;
+                return { h, s, l, hex: hslToHex(h, s, l) };
+            });
+
+            // Fisher-Yates shuffle so zones never share predictable color layouts
+            for (let i = colors.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [colors[i], colors[j]] = [colors[j], colors[i]];
+            }
+            return colors;
+        }
+
+        // 7 Rich Custom SVG Christmas Scenes with 4 Target Zones Each
         const PALETTE_SCENES = {
             tree: {
                 title: "Decorated Christmas Tree",
                 zones: [
-                    { label: "Star Topper", base: { h: 45, s: 95, l: 56 } },
-                    { label: "Pine Needles", base: { h: 148, s: 72, l: 36 } },
-                    { label: "Bauble Ornaments", base: { h: 355, s: 84, l: 52 } },
-                    { label: "Gift Box Ribbon", base: { h: 198, s: 85, l: 56 } }
+                    { label: "Star Topper" },
+                    { label: "Pine Needles" },
+                    { label: "Bauble Ornaments" },
+                    { label: "Gift Box Ribbon" }
                 ],
                 renderSvg(colors, activeIdx = -1, showPins = true) {
                     const c0 = hslToCss(colors[0]);
@@ -753,10 +774,10 @@
             gingerbread: {
                 title: "Cozy Gingerbread House",
                 zones: [
-                    { label: "Frosting Roof", base: { h: 195, s: 82, l: 64 } },
-                    { label: "Cookie Walls", base: { h: 27, s: 68, l: 44 } },
-                    { label: "Candy Door", base: { h: 352, s: 85, l: 54 } },
-                    { label: "Mint Gumdrops", base: { h: 145, s: 74, l: 44 } }
+                    { label: "Frosting Roof" },
+                    { label: "Cookie Walls" },
+                    { label: "Candy Door" },
+                    { label: "Mint Gumdrops" }
                 ],
                 renderSvg(colors, activeIdx = -1, showPins = true) {
                     const c0 = hslToCss(colors[0]);
@@ -800,10 +821,10 @@
             sleigh: {
                 title: "Santa's Gift Sleigh",
                 zones: [
-                    { label: "Sleigh Body", base: { h: 356, s: 86, l: 50 } },
-                    { label: "Golden Runners", base: { h: 44, s: 94, l: 54 } },
-                    { label: "Toy Sack", base: { h: 154, s: 70, l: 38 } },
-                    { label: "Starry Present", base: { h: 272, s: 72, l: 58 } }
+                    { label: "Sleigh Body" },
+                    { label: "Golden Runners" },
+                    { label: "Toy Sack" },
+                    { label: "Starry Present" }
                 ],
                 renderSvg(colors, activeIdx = -1, showPins = true) {
                     const c0 = hslToCss(colors[0]);
@@ -842,6 +863,221 @@
                         ]) : ''}
                     </svg>`;
                 }
+            },
+            snowman: {
+                title: "Cheery Snowman",
+                zones: [
+                    { label: "Top Hat" },
+                    { label: "Cozy Scarf" },
+                    { label: "Carrot Nose" },
+                    { label: "Coat Buttons" }
+                ],
+                renderSvg(colors, activeIdx = -1, showPins = true) {
+                    const c0 = hslToCss(colors[0]);
+                    const c1 = hslToCss(colors[1]);
+                    const c2 = hslToCss(colors[2]);
+                    const c3 = hslToCss(colors[3]);
+                    const ring = (idx) => activeIdx === idx ? 'stroke="#ffffff" stroke-width="4"' : 'stroke="#0b0e14" stroke-width="2"';
+                    return `
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl">
+                        <circle cx="130" cy="130" r="115" fill="#161c28" />
+                        <!-- Stick Arms -->
+                        <line x1="78" y1="158" x2="36" y2="132" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+                        <line x1="182" y1="158" x2="224" y2="132" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+                        <!-- Snowman Body & Head -->
+                        <circle cx="130" cy="182" r="52" fill="#f8fafc" stroke="#0b0e14" stroke-width="2.5"/>
+                        <circle cx="130" cy="104" r="36" fill="#f8fafc" stroke="#0b0e14" stroke-width="2.5"/>
+                        <!-- Eyes -->
+                        <circle cx="118" cy="95" r="4" fill="#0b0e14"/>
+                        <circle cx="142" cy="95" r="4" fill="#0b0e14"/>
+                        <!-- Zone 0: Top Hat -->
+                        <g class="svg-zone" onclick="selectPaletteZone(0)">
+                            <rect x="102" y="34" width="56" height="40" rx="5" fill="${c0}" ${ring(0)}/>
+                            <rect x="86" y="68" width="88" height="12" rx="6" fill="${c0}" ${ring(0)}/>
+                        </g>
+                        <!-- Zone 1: Cozy Scarf -->
+                        <g class="svg-zone" onclick="selectPaletteZone(1)">
+                            <rect x="94" y="130" width="72" height="18" rx="9" fill="${c1}" ${ring(1)}/>
+                            <path d="M142,144 L162,144 L168,194 L148,196 Z" fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 2: Carrot Nose -->
+                        <g class="svg-zone" onclick="selectPaletteZone(2)">
+                            <polygon points="130,102 172,110 130,116" fill="${c2}" ${ring(2)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 3: Coat Buttons -->
+                        <g class="svg-zone" onclick="selectPaletteZone(3)">
+                            <circle cx="126" cy="166" r="8" fill="${c3}" ${ring(3)}/>
+                            <circle cx="126" cy="190" r="8" fill="${c3}" ${ring(3)}/>
+                            <circle cx="126" cy="214" r="8" fill="${c3}" ${ring(3)}/>
+                        </g>
+                        ${showPins ? renderCalloutPins([
+                            { x: 130, y: 54, num: 1, active: activeIdx === 0 },
+                            { x: 108, y: 139, num: 2, active: activeIdx === 1 },
+                            { x: 152, y: 109, num: 3, active: activeIdx === 2 },
+                            { x: 126, y: 190, num: 4, active: activeIdx === 3 }
+                        ]) : ''}
+                    </svg>`;
+                }
+            },
+            elf: {
+                title: "Santa's Little Elf",
+                zones: [
+                    { label: "Pointy Elf Hat" },
+                    { label: "Tunic Jacket" },
+                    { label: "Belt Buckle" },
+                    { label: "Curly Elf Boots" }
+                ],
+                renderSvg(colors, activeIdx = -1, showPins = true) {
+                    const c0 = hslToCss(colors[0]);
+                    const c1 = hslToCss(colors[1]);
+                    const c2 = hslToCss(colors[2]);
+                    const c3 = hslToCss(colors[3]);
+                    const ring = (idx) => activeIdx === idx ? 'stroke="#ffffff" stroke-width="4"' : 'stroke="#0b0e14" stroke-width="2"';
+                    return `
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl">
+                        <circle cx="130" cy="130" r="115" fill="#161c28" />
+                        <!-- Pointy Ears -->
+                        <polygon points="94,96 74,88 94,112" fill="#fed7aa" stroke="#0b0e14" stroke-width="2"/>
+                        <polygon points="166,96 186,88 166,112" fill="#fed7aa" stroke="#0b0e14" stroke-width="2"/>
+                        <!-- Face -->
+                        <circle cx="130" cy="102" r="34" fill="#fed7aa" stroke="#0b0e14" stroke-width="2.5"/>
+                        <circle cx="118" cy="98" r="3.5" fill="#0b0e14"/>
+                        <circle cx="142" cy="98" r="3.5" fill="#0b0e14"/>
+                        <path d="M120,112 Q130,122 140,112" fill="none" stroke="#0b0e14" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Legs -->
+                        <rect x="108" y="186" width="14" height="30" fill="#f8fafc" stroke="#0b0e14" stroke-width="2"/>
+                        <rect x="138" y="186" width="14" height="30" fill="#f8fafc" stroke="#0b0e14" stroke-width="2"/>
+                        <!-- Zone 0: Pointy Elf Hat -->
+                        <g class="svg-zone" onclick="selectPaletteZone(0)">
+                            <path d="M92,82 L130,20 L168,82 Z" fill="${c0}" ${ring(0)} stroke-linejoin="round"/>
+                            <rect x="88" y="74" width="84" height="14" rx="7" fill="#f8fafc" stroke="#0b0e14" stroke-width="2"/>
+                            <circle cx="130" cy="20" r="8" fill="${c0}" ${ring(0)}/>
+                        </g>
+                        <!-- Zone 1: Tunic Jacket -->
+                        <g class="svg-zone" onclick="selectPaletteZone(1)">
+                            <path d="M94,136 L166,136 L178,192 L82,192 Z" fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 2: Belt & Buckle -->
+                        <g class="svg-zone" onclick="selectPaletteZone(2)">
+                            <rect x="88" y="160" width="84" height="12" fill="#0b0e14"/>
+                            <rect x="116" y="155" width="28" height="22" rx="4" fill="${c2}" ${ring(2)}/>
+                        </g>
+                        <!-- Zone 3: Curly Elf Boots -->
+                        <g class="svg-zone" onclick="selectPaletteZone(3)">
+                            <path d="M122,212 L84,212 C74,212 72,200 80,196 C84,202 90,204 98,204 L122,204 Z" fill="${c3}" ${ring(3)} stroke-linejoin="round"/>
+                            <path d="M138,212 L176,212 C186,212 188,200 180,196 C176,202 170,204 162,204 L138,204 Z" fill="${c3}" ${ring(3)} stroke-linejoin="round"/>
+                        </g>
+                        ${showPins ? renderCalloutPins([
+                            { x: 130, y: 54, num: 1, active: activeIdx === 0 },
+                            { x: 102, y: 148, num: 2, active: activeIdx === 1 },
+                            { x: 130, y: 166, num: 3, active: activeIdx === 2 },
+                            { x: 166, y: 208, num: 4, active: activeIdx === 3 }
+                        ]) : ''}
+                    </svg>`;
+                }
+            },
+            reindeer: {
+                title: "Rudolph the Reindeer",
+                zones: [
+                    { label: "Glowing Nose" },
+                    { label: "Antlers" },
+                    { label: "Collar Bell" },
+                    { label: "Warm Sweater" }
+                ],
+                renderSvg(colors, activeIdx = -1, showPins = true) {
+                    const c0 = hslToCss(colors[0]);
+                    const c1 = hslToCss(colors[1]);
+                    const c2 = hslToCss(colors[2]);
+                    const c3 = hslToCss(colors[3]);
+                    const ring = (idx) => activeIdx === idx ? 'stroke="#ffffff" stroke-width="4"' : 'stroke="#0b0e14" stroke-width="2"';
+                    return `
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl">
+                        <circle cx="130" cy="130" r="115" fill="#161c28" />
+                        <!-- Zone 1: Antlers -->
+                        <g class="svg-zone" onclick="selectPaletteZone(1)">
+                            <path d="M106,72 L86,32 M94,48 L74,46 M98,58 L112,44" stroke="${c1}" stroke-width="9" stroke-linecap="round"/>
+                            <path d="M154,72 L174,32 M166,48 L186,46 M162,58 L148,44" stroke="${c1}" stroke-width="9" stroke-linecap="round"/>
+                        </g>
+                        <!-- Ears -->
+                        <ellipse cx="86" cy="86" rx="16" ry="9" transform="rotate(-20 86 86)" fill="#92400e" stroke="#0b0e14" stroke-width="2"/>
+                        <ellipse cx="174" cy="86" rx="16" ry="9" transform="rotate(20 174 86)" fill="#92400e" stroke="#0b0e14" stroke-width="2"/>
+                        <!-- Zone 3: Warm Sweater -->
+                        <g class="svg-zone" onclick="selectPaletteZone(3)">
+                            <path d="M84,158 C84,142 176,142 176,158 L186,216 L74,216 Z" fill="${c3}" ${ring(3)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Reindeer Head -->
+                        <ellipse cx="130" cy="106" rx="40" ry="38" fill="#92400e" stroke="#0b0e14" stroke-width="2.5"/>
+                        <ellipse cx="130" cy="118" rx="24" ry="18" fill="#d97706"/>
+                        <circle cx="114" cy="94" r="4" fill="#0b0e14"/>
+                        <circle cx="146" cy="94" r="4" fill="#0b0e14"/>
+                        <!-- Zone 0: Glowing Nose -->
+                        <g class="svg-zone" onclick="selectPaletteZone(0)">
+                            <circle cx="130" cy="114" r="13" fill="${c0}" ${ring(0)}/>
+                        </g>
+                        <!-- Zone 2: Collar & Bell -->
+                        <g class="svg-zone" onclick="selectPaletteZone(2)">
+                            <rect x="96" y="142" width="68" height="12" rx="6" fill="#0b0e14"/>
+                            <circle cx="130" cy="158" r="12" fill="${c2}" ${ring(2)}/>
+                        </g>
+                        ${showPins ? renderCalloutPins([
+                            { x: 130, y: 114, num: 1, active: activeIdx === 0 },
+                            { x: 86, y: 38, num: 2, active: activeIdx === 1 },
+                            { x: 130, y: 158, num: 3, active: activeIdx === 2 },
+                            { x: 102, y: 194, num: 4, active: activeIdx === 3 }
+                        ]) : ''}
+                    </svg>`;
+                }
+            },
+            santa: {
+                title: "Jolly Santa Claus",
+                zones: [
+                    { label: "Santa Hat" },
+                    { label: "Velvet Coat" },
+                    { label: "Belt Buckle" },
+                    { label: "Mittens" }
+                ],
+                renderSvg(colors, activeIdx = -1, showPins = true) {
+                    const c0 = hslToCss(colors[0]);
+                    const c1 = hslToCss(colors[1]);
+                    const c2 = hslToCss(colors[2]);
+                    const c3 = hslToCss(colors[3]);
+                    const ring = (idx) => activeIdx === idx ? 'stroke="#ffffff" stroke-width="4"' : 'stroke="#0b0e14" stroke-width="2"';
+                    return `
+                    <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl">
+                        <circle cx="130" cy="130" r="115" fill="#161c28" />
+                        <!-- Zone 1: Velvet Coat -->
+                        <g class="svg-zone" onclick="selectPaletteZone(1)">
+                            <path d="M74,152 C74,136 186,136 186,152 L198,216 L62,216 Z" fill="${c1}" ${ring(1)} stroke-linejoin="round"/>
+                        </g>
+                        <!-- Zone 2: Belt Buckle -->
+                        <g class="svg-zone" onclick="selectPaletteZone(2)">
+                            <rect x="68" y="178" width="124" height="14" fill="#0b0e14"/>
+                            <rect x="114" y="172" width="32" height="26" rx="5" fill="${c2}" ${ring(2)}/>
+                        </g>
+                        <!-- Zone 3: Mittens -->
+                        <g class="svg-zone" onclick="selectPaletteZone(3)">
+                            <circle cx="62" cy="186" r="15" fill="${c3}" ${ring(3)}/>
+                            <circle cx="198" cy="186" r="15" fill="${c3}" ${ring(3)}/>
+                        </g>
+                        <!-- Face & Beard -->
+                        <circle cx="130" cy="100" r="32" fill="#fed7aa" stroke="#0b0e14" stroke-width="2"/>
+                        <path d="M94,104 C90,142 114,162 130,162 C146,162 170,142 166,104 C154,114 106,114 94,104 Z" fill="#f8fafc" stroke="#0b0e14" stroke-width="2"/>
+                        <circle cx="118" cy="92" r="3.5" fill="#0b0e14"/>
+                        <circle cx="142" cy="92" r="3.5" fill="#0b0e14"/>
+                        <!-- Zone 0: Santa Hat -->
+                        <g class="svg-zone" onclick="selectPaletteZone(0)">
+                            <path d="M94,76 C98,42 146,24 176,56 L166,76 Z" fill="${c0}" ${ring(0)} stroke-linejoin="round"/>
+                            <rect x="90" y="70" width="80" height="14" rx="7" fill="#f8fafc" stroke="#0b0e14" stroke-width="2"/>
+                            <circle cx="180" cy="58" r="10" fill="#f8fafc" stroke="#0b0e14" stroke-width="2"/>
+                        </g>
+                        ${showPins ? renderCalloutPins([
+                            { x: 130, y: 50, num: 1, active: activeIdx === 0 },
+                            { x: 96, y: 162, num: 2, active: activeIdx === 1 },
+                            { x: 130, y: 185, num: 3, active: activeIdx === 2 },
+                            { x: 198, y: 186, num: 4, active: activeIdx === 3 }
+                        ]) : ''}
+                    </svg>`;
+                }
             }
         };
 
@@ -871,7 +1107,7 @@
             },
             // Mode 2: Xmas Palette
             palette: {
-                sceneKey: 'tree',
+                sceneKey: '',
                 phase: 'start', // 'start' | 'memorize' | 'paint'
                 targets: [],
                 guesses: [],
@@ -1131,32 +1367,29 @@
         });
 
         // ----------------------------------------------------------------------------
-        // 8. MODE 2 LOGIC: XMAS PALETTE (FESTIVE ILLUSTRATION COLOR MATCH)
+        // 8. MODE 2 LOGIC: XMAS PALETTE (RANDOMIZED ILLUSTRATION & COLORS)
         // ----------------------------------------------------------------------------
-        document.querySelectorAll('.scene-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                AudioFX.click();
-                document.querySelectorAll('.scene-btn').forEach(b => {
-                    b.classList.remove('active', 'border-2', 'border-xmasGreen', 'bg-xmasGreen/10');
-                    b.classList.add('border', 'border-cardBorder', 'bg-cardInner');
-                });
-                btn.classList.remove('border', 'border-cardBorder', 'bg-cardInner');
-                btn.classList.add('active', 'border-2', 'border-xmasGreen', 'bg-xmasGreen/10');
-                appState.palette.sceneKey = btn.dataset.scene;
-            });
-        });
+        function pickRandomPaletteScene() {
+            const keys = Object.keys(PALETTE_SCENES);
+            const candidates = keys.filter(k => k !== appState.palette.sceneKey);
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
 
         function startPaletteChallenge() {
             AudioFX.click();
+            // Automatically assign a random illustration (never repeating the last one)
+            appState.palette.sceneKey = pickRandomPaletteScene();
             const scene = PALETTE_SCENES[appState.palette.sceneKey];
 
-            // Generate subtle random variations on the artist's festive palette so every run is fresh
-            appState.palette.targets = scene.zones.map(z => {
-                const h = (z.base.h + Math.floor(Math.random() * 16) - 8 + 360) % 360;
-                const s = Math.min(96, Math.max(45, z.base.s + Math.floor(Math.random() * 12) - 6));
-                const l = Math.min(72, Math.max(30, z.base.l + Math.floor(Math.random() * 10) - 5));
-                return { label: z.label, h, s, l, hex: hslToHex(h, s, l) };
-            });
+            // Generate a freshly shuffled 4-color festive pattern on every play
+            const randomPalette = generateRandomizedFestivePalette();
+            appState.palette.targets = scene.zones.map((z, idx) => ({
+                label: z.label,
+                h: randomPalette[idx].h,
+                s: randomPalette[idx].s,
+                l: randomPalette[idx].l,
+                hex: randomPalette[idx].hex
+            }));
 
             // Monochrome blueprint defaults for Phase 2
             appState.palette.guesses = [
@@ -1376,6 +1609,7 @@
             const baseCss = `hsl(${baseHue}, ${baseSat}%, ${baseLight}%)`;
             const oddCss = `hsl(${oddHue}, ${baseSat}%, ${oddLight}%)`;
             const icon = RUSH_ICONS[streak % RUSH_ICONS.length];
+            const iconSize = size === 2 ? 'text-5xl sm:text-6xl' : size === 3 ? 'text-4xl sm:text-5xl' : size === 4 ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl';
 
             const gridEl = document.getElementById('rushGrid');
             gridEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
@@ -1383,7 +1617,7 @@
                 const isOdd = idx === oddIndex;
                 return `
                     <button type="button" onclick="handleRushTileClick(${idx})"
-                        class="w-full h-full rounded-2xl flex items-center justify-center text-xl sm:text-2xl shadow-md border border-white/10 transition-transform active:scale-95 hover:brightness-105"
+                        class="w-full h-full rounded-2xl flex items-center justify-center ${iconSize} shadow-md border border-white/10 transition-transform active:scale-95 hover:brightness-105"
                         style="background-color: ${isOdd ? oddCss : baseCss};">
                         <span class="drop-shadow-sm select-none pointer-events-none">${icon}</span>
                     </button>
